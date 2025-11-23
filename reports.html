@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediaNet Mobile Accessories - Reports</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/3.0.3/plotly.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap');
+        
+        .font-serif { font-family: 'Playfair Display', serif; }
+        .font-sans { font-family: 'Inter', sans-serif; }
+        
+        .bg-primary { background-color: #2c5530; }
+        .bg-secondary { background-color: #f5f5dc; }
+        .text-primary { color: #2c5530; }
+        .text-secondary { color: #f5f5dc; }
+        
+        .hover-lift { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .hover-lift:hover { transform: translateY(-4px); box-shadow: 0 10px 25px rgba(0,0,0,0.15); }
+        
+        .fade-in { animation: fadeIn 0.6s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .nav-button.active { background-color: #1a3a1d; border-left: 4px solid #f5f5dc; }
+    </style>
+</head>
+<body class="bg-secondary font-sans">
+    <!-- Navigation Header -->
+    <nav class="bg-primary shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <h1 class="text-2xl font-serif font-bold text-secondary">MediaNet Mobile Accessories</h1>
+                </div>
+                <div class="flex space-x-1">
+                    <button onclick="navigateTo('dashboard')" class="nav-button px-4 py-2 text-secondary hover:bg-gray-700 rounded-md font-medium transition-colors">
+                        <i class="fas fa-tachometer-alt mr-2"></i>Dashboard
+                    </button>
+                    <button onclick="navigateTo('inventory')" class="nav-button px-4 py-2 text-secondary hover:bg-gray-700 rounded-md font-medium transition-colors">
+                        <i class="fas fa-boxes mr-2"></i>Inventory
+                    </button>
+                    <button onclick="navigateTo('customers')" class="nav-button px-4 py-2 text-secondary hover:bg-gray-700 rounded-md font-medium transition-colors">
+                        <i class="fas fa-users mr-2"></i>Customers
+                    </button>
+                    <button onclick="navigateTo('invoices')" class="nav-button px-4 py-2 text-secondary hover:bg-gray-700 rounded-md font-medium transition-colors">
+                        <i class="fas fa-file-invoice mr-2"></i>Invoices
+                    </button>
+                    <button onclick="navigateTo('ledger')" class="nav-button px-4 py-2 text-secondary hover:bg-gray-700 rounded-md font-medium transition-colors">
+                        <i class="fas fa-book mr-2"></i>Ledger
+                    </button>
+                    <button onclick="navigateTo('reports')" class="nav-button active px-4 py-2 text-secondary hover:bg-gray-700 rounded-md font-medium transition-colors">
+                        <i class="fas fa-chart-bar mr-2"></i>Reports
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Page Header -->
+        <div class="mb-8 fade-in">
+            <h2 class="text-3xl font-serif font-bold text-primary mb-2">Business Reports</h2>
+            <p class="text-gray-600">Comprehensive analytics and insights for your business</p>
+        </div>
+
+        <!-- Report Period Selection -->
+        <div class="bg-white rounded-lg shadow-md p-6 mb-8 fade-in">
+            <div class="flex flex-col md:flex-row gap-4 items-center justify-between">
+                <div class="flex gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Report Period</label>
+                        <select id="reportPeriod" class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
+                            <option value="week">This Week</option>
+                            <option value="month" selected>This Month</option>
+                            <option value="quarter">This Quarter</option>
+                            <option value="year">This Year</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Report Type</label>
+                        <select id="reportType" class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
+                            <option value="sales">Sales Report</option>
+                            <option value="inventory">Inventory Report</option>
+                            <option value="financial">Financial Report</option>
+                            <option value="customer">Customer Report</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="generateReport()" class="bg-primary text-secondary px-6 py-2 rounded-lg hover:bg-opacity-90 transition-colors font-medium">
+                        <i class="fas fa-chart-line mr-2"></i>Generate Report
+                    </button>
+                    <button onclick="exportReport()" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors font-medium">
+                        <i class="fas fa-download mr-2"></i>Export PDF
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Key Performance Indicators -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white rounded-lg shadow-md p-6 hover-lift fade-in">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">Total Revenue</p>
+                        <p class="text-2xl font-bold text-green-600" id="totalRevenue">PKR 485,750</p>
+                    </div>
+                    <div class="bg-green-100 p-3 rounded-full">
+                        <i class="fas fa-rupee-sign text-green-600 text-xl"></i>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <span class="text-sm text-green-600 font-medium">+8.5% from last month</span>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-md p-6 hover-lift fade-in">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">Profit Margin</p>
+                        <p class="text-2xl font-bold text-blue-600" id="profitMargin">23.5%</p>
+                    </div>
+                    <div class="bg-blue-100 p-3 rounded-full">
+                        <i class="fas fa-percentage text-blue-600 text-xl"></i>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <span class="text-sm text-blue-600 font-medium">+2.1% from last month</span>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-md p-6 hover-lift fade-in">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">Inventory Turnover</p>
+                        <p class="text-2xl font-bold text-purple-600" id="inventoryTurnover">4.2x</p>
+                    </div>
+                    <div class="bg-purple-100 p-3 rounded-full">
+                        <i class="fas fa-sync-alt text-purple-600 text-xl"></i>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <span class="text-sm text-purple-600 font-medium">+0.3x from last month</span>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-md p-6 hover-lift fade-in">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">Customer Growth</p>
+                        <p class="text-2xl font-bold text-orange-600" id="customerGrowth">+12%</p>
+                    </div>
+                    <div class="bg-orange-100 p-3 rounded-full">
+                        <i class="fas fa-users text-orange-600 text-xl"></i>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <span class="text-sm text-orange-600 font-medium">3 new customers</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+            <!-- Sales Trend Chart -->
+            <div class="bg-white rounded-lg shadow-md p-6 fade-in">
+                <h3 class="text-xl font-serif font-bold text-primary mb-4">Sales Trend</h3>
+                <div id="salesTrendChart" style="height: 300px;"></div>
+            </div>
+
+            <!-- Top Selling Items -->
+            <div class="bg-white rounded-lg shadow-md p-6 fade-in">
+                <h3 class="text-xl font-serif font-bold text-primary mb-4">Top Selling Materials</h3>
+                <div id="topItemsChart" style="height: 300px;"></div>
+            </div>
+        </div>
+
+        <!-- Additional Charts -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Customer Payment Status -->
+            <div class="bg-white rounded-lg shadow-md p-6 fade-in">
+                <h3 class="text-xl font-serif font-bold text-primary mb-4">Customer Payment Status</h3>
+                <div id="paymentStatusChart" style="height: 300px;"></div>
+            </div>
+
+            <!-- Monthly Comparison -->
+            <div class="bg-white rounded-lg shadow-md p-6 fade-in">
+                <h3 class="text-xl font-serif font-bold text-primary mb-4">Monthly Comparison</h3>
+                <div id="monthlyComparisonChart" style="height: 300px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="main.js"></script>
+    <script>
+        function initializeSalesTrendChart() {
+            const salesData = {
+                x: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                y: [120000, 135000, 148000, 162000, 175000, 190000, 205000, 220000, 235000, 250000, 265000, 485750],
+                type: 'scatter',
+                mode: 'lines+markers',
+                name: 'Sales',
+                line: { color: '#2c5530', width: 3 },
+                marker: { color: '#2c5530', size: 8 }
+            };
+
+            const layout = {
+                title: '',
+                xaxis: { title: 'Month' },
+                yaxis: { title: 'Sales (PKR)' },
+                margin: { t: 20, r: 20, b: 50, l: 60 },
+                font: { family: 'Inter, sans-serif' }
+            };
+
+            Plotly.newPlot('salesTrendChart', [salesData], layout, {responsive: true});
+        }
+
+        function initializeTopItemsChart() {
+            const data = {
+                values: [35, 25, 20, 12, 8],
+                labels: ['Chargers', 'Cables', 'Battery', 'HandFree', 'USB'],
+                type: 'pie',
+                marker: {
+                    colors: ['#2c5530', '#4a7c59', '#6b9b7a', '#8fb99c', '#b4d7bd']
+                },
+                textinfo: 'label+percent',
+                textposition: 'outside'
+            };
+
+            const layout = {
+                title: '',
+                margin: { t: 20, r: 20, b: 20, l: 20 },
+                font: { family: 'Inter, sans-serif' }
+            };
+
+            Plotly.newPlot('topItemChart', [data], layout, {responsive: true});
+        }
+
+        function initializePaymentStatusChart() {
+            const data = {
+                values: [65, 25, 10],
+                labels: ['Paid', 'Pending', 'Overdue'],
+                type: 'pie',
+                marker: {
+                    colors: ['#10b981', '#f59e0b', '#ef4444']
+                },
+                textinfo: 'label+percent',
+                textposition: 'outside'
+            };
+
+            const layout = {
+                title: '',
+                margin: { t: 20, r: 20, b: 20, l: 20 },
+                font: { family: 'Inter, sans-serif' }
+            };
+
+            Plotly.newPlot('paymentStatusChart', [data], layout, {responsive: true});
+        }
+
+        function initializeMonthlyComparisonChart() {
+            const currentYear = {
+                x: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                y: [120000, 135000, 148000, 162000, 175000, 190000, 205000, 220000, 235000, 250000, 265000, 485750],
+                type: 'bar',
+                name: '2024',
+                marker: { color: '#2c5530' }
+            };
+
+            const lastYear = {
+                x: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                y: [110000, 125000, 138000, 152000, 165000, 180000, 195000, 210000, 225000, 240000, 255000, 275000],
+                type: 'bar',
+                name: '2023',
+                marker: { color: '#6b9b7a' }
+            };
+
+            const layout = {
+                title: '',
+                xaxis: { title: 'Month' },
+                yaxis: { title: 'Revenue (PKR)' },
+                margin: { t: 20, r: 20, b: 50, l: 60 },
+                font: { family: 'Inter, sans-serif' },
+                barmode: 'group'
+            };
+
+            Plotly.newPlot('monthlyComparisonChart', [currentYear, lastYear], layout, {responsive: true});
+        }
+
+        function generateReport() {
+            const period = document.getElementById('reportPeriod').value;
+            const type = document.getElementById('reportType').value;
+            
+            showNotification(`Generating ${type} report for ${period}...`, 'info');
+            
+            // Simulate report generation
+            setTimeout(() => {
+                showNotification('Report generated successfully!', 'success');
+            }, 2000);
+        }
+
+        function exportReport() {
+            showNotification('Exporting report to PDF...', 'info');
+            
+            // Simulate export
+            setTimeout(() => {
+                showNotification('Report exported successfully!', 'success');
+            }, 1500);
+        }
+
+        // Event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeSalesTrendChart();
+            initializeTopItemsChart();
+            initializePaymentStatusChart();
+            initializeMonthlyComparisonChart();
+            
+            // Update report when selections change
+            document.getElementById('reportPeriod').addEventListener('change', generateReport);
+            document.getElementById('reportType').addEventListener('change', generateReport);
+        });
+    </script>
+</body>
+</html>

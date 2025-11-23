@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ghufran Building Materials - Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/3.0.3/plotly.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap');
+        
+        .font-serif { font-family: 'Playfair Display', serif; }
+        .font-sans { font-family: 'Inter', sans-serif; }
+        
+        .bg-primary { background-color: #2c5530; }
+        .bg-secondary { background-color: #f5f5dc; }
+        .text-primary { color: #2c5530; }
+        .text-secondary { color: #f5f5dc; }
+        
+        .hover-lift { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .hover-lift:hover { transform: translateY(-4px); box-shadow: 0 10px 25px rgba(0,0,0,0.15); }
+        
+        .fade-in { animation: fadeIn 0.6s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .nav-button.active { background-color: #1a3a1d; border-left: 4px solid #f5f5dc; }
+    </style>
+</head>
+<body class="bg-secondary font-sans">
+    <!-- Navigation Header -->
+    <nav class="bg-primary shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <h1 class="text-2xl font-serif font-bold text-secondary">Ghufran Building Materials</h1>
+                </div>
+                <div class="flex space-x-1">
+                    <button onclick="navigateTo('dashboard')" class="nav-button active px-4 py-2 text-secondary hover:bg-gray-700 rounded-md font-medium transition-colors">
+                        <i class="fas fa-tachometer-alt mr-2"></i>Dashboard
+                    </button>
+                    <button onclick="navigateTo('inventory')" class="nav-button px-4 py-2 text-secondary hover:bg-gray-700 rounded-md font-medium transition-colors">
+                        <i class="fas fa-boxes mr-2"></i>Inventory
+                    </button>
+                    <button onclick="navigateTo('customers')" class="nav-button px-4 py-2 text-secondary hover:bg-gray-700 rounded-md font-medium transition-colors">
+                        <i class="fas fa-users mr-2"></i>Customers
+                    </button>
+                    <button onclick="navigateTo('invoices')" class="nav-button px-4 py-2 text-secondary hover:bg-gray-700 rounded-md font-medium transition-colors">
+                        <i class="fas fa-file-invoice mr-2"></i>Invoices
+                    </button>
+                    <button onclick="navigateTo('ledger')" class="nav-button px-4 py-2 text-secondary hover:bg-gray-700 rounded-md font-medium transition-colors">
+                        <i class="fas fa-book mr-2"></i>Ledger
+                    </button>
+                    <button onclick="navigateTo('reports')" class="nav-button px-4 py-2 text-secondary hover:bg-gray-700 rounded-md font-medium transition-colors">
+                        <i class="fas fa-chart-bar mr-2"></i>Reports
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Dashboard Header -->
+        <div class="mb-8 fade-in">
+            <h2 class="text-3xl font-serif font-bold text-primary mb-2">Dashboard Overview</h2>
+            <p class="text-gray-600">Monitor your business performance and key metrics</p>
+        </div>
+
+        <!-- Key Metrics Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white rounded-lg shadow-md p-6 hover-lift fade-in">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">Total Materials</p>
+                        <p class="text-2xl font-bold text-primary" id="totalMaterials">24</p>
+                    </div>
+                    <div class="bg-primary bg-opacity-10 p-3 rounded-full">
+                        <i class="fas fa-boxes text-primary text-xl"></i>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <span class="text-sm text-green-600 font-medium">+12% from last month</span>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-md p-6 hover-lift fade-in">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">Total Revenue (PKR)</p>
+                        <p class="text-2xl font-bold text-primary" id="totalRevenue">485,750</p>
+                    </div>
+                    <div class="bg-primary bg-opacity-10 p-3 rounded-full">
+                        <i class="fas fa-rupee-sign text-primary text-xl"></i>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <span class="text-sm text-green-600 font-medium">+8.5% from last month</span>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-md p-6 hover-lift fade-in">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">Total Customers</p>
+                        <p class="text-2xl font-bold text-primary" id="totalCustomers">18</p>
+                    </div>
+                    <div class="bg-primary bg-opacity-10 p-3 rounded-full">
+                        <i class="fas fa-users text-primary text-xl"></i>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <span class="text-sm text-green-600 font-medium">+3 new this month</span>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-md p-6 hover-lift fade-in">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">Pending Payments</p>
+                        <p class="text-2xl font-bold text-red-600" id="pendingPayments">7</p>
+                    </div>
+                    <div class="bg-red-100 p-3 rounded-full">
+                        <i class="fas fa-exclamation-triangle text-red-600 text-xl"></i>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <span class="text-sm text-red-600 font-medium">PKR 125,400 pending</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="bg-white rounded-lg shadow-md p-6 mb-8 fade-in">
+            <h3 class="text-xl font-serif font-bold text-primary mb-4">Quick Actions</h3>
+            <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+                <button onclick="openModal('addMaterialModal')" class="bg-primary text-secondary px-6 py-3 rounded-lg hover:bg-opacity-90 transition-colors font-medium hover-lift">
+                    <i class="fas fa-plus mr-2"></i>Add New Material
+                </button>
+                <button onclick="navigateTo('create-invoice')" class="bg-primary text-secondary px-6 py-3 rounded-lg hover:bg-opacity-90 transition-colors font-medium hover-lift">
+                    <i class="fas fa-file-invoice mr-2"></i>Create Invoice
+                </button>
+                <button onclick="openModal('addCustomerModal')" class="bg-primary text-secondary px-6 py-3 rounded-lg hover:bg-opacity-90 transition-colors font-medium hover-lift">
+                    <i class="fas fa-user-plus mr-2"></i>Add Customer
+                </button>
+                <button onclick="printDashboardReport()" class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors font-medium hover-lift">
+                    <i class="fas fa-print mr-2"></i>Print Report
+                </button>
+                <button onclick="exportDashboardData()" class="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition-colors font-medium hover-lift">
+                    <i class="fas fa-file-excel mr-2"></i>Export Excel
+                </button>
+            </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Daily Sales Trend -->
+            <div class="bg-white rounded-lg shadow-md p-6 fade-in">
+                <h3 class="text-xl font-serif font-bold text-primary mb-4">Daily Sales Trend</h3>
+                <div id="dailySalesChart" style="height: 300px;"></div>
+            </div>
+
+            <!-- Weekly Sales Comparison -->
+            <div class="bg-white rounded-lg shadow-md p-6 fade-in">
+                <h3 class="text-xl font-serif font-bold text-primary mb-4">Weekly Sales Comparison</h3>
+                <div id="weeklySalesChart" style="height: 300px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Material Modal -->
+    <div id="addMaterialModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center">
+        <div class="bg-white rounded-lg p-6 w-full max-w-md mx-4">
+            <h3 class="text-xl font-bold text-primary mb-4">Add New Material</h3>
+            <form id="addMaterialForm">
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Material Name</label>
+                    <input type="text" id="materialName" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary" required>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Category</label>
+                    <select id="materialCategory" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary" required>
+                        <option value="">Select Category</option>
+                        <option value="Cement">Cement</option>
+                        <option value="Steel">Steel</option>
+                        <option value="Bricks">Bricks</option>
+                        <option value="Sand">Sand</option>
+                        <option value="Tiles">Tiles</option>
+                        <option value="Paint">Paint</option>
+                    </select>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Quantity</label>
+                    <input type="number" id="materialQuantity" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary" required>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Unit Price (PKR)</label>
+                    <input type="number" id="materialPrice" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary" required>
+                </div>
+                <div class="flex justify-end space-x-2">
+                    <button type="button" onclick="closeModal('addMaterialModal')" class="px-4 py-2 text-gray-600 hover:text-gray-800">Cancel</button>
+                    <button type="submit" class="px-4 py-2 bg-primary text-secondary rounded-md hover:bg-opacity-90">Add Material</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Customer Modal -->
+    <div id="addCustomerModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center">
+        <div class="bg-white rounded-lg p-6 w-full max-w-md mx-4">
+            <h3 class="text-xl font-bold text-primary mb-4">Add New Customer</h3>
+            <form id="addCustomerForm">
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Customer Name</label>
+                    <input type="text" id="customerName" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary" required>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Phone Number</label>
+                    <input type="tel" id="customerPhone" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary" required>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Address</label>
+                    <textarea id="customerAddress" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary" rows="3" required></textarea>
+                </div>
+                <div class="flex justify-end space-x-2">
+                    <button type="button" onclick="closeModal('addCustomerModal')" class="px-4 py-2 text-gray-600 hover:text-gray-800">Cancel</button>
+                    <button type="submit" class="px-4 py-2 bg-primary text-secondary rounded-md hover:bg-opacity-90">Add Customer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="main.js"></script>
+    <script>
+        // Print and Export functions for dashboard
+        function printDashboardReport() {
+            const printContent = `
+                <div class="dashboard-report">
+                    <h2>Ghufran Building Materials - Dashboard Report</h2>
+                    <p>Generated on: ${new Date().toLocaleString('en-PK')}</p>
+                    
+                    <h3>Key Metrics</h3>
+                    <table>
+                        <tr><td>Total Materials</td><td>${window.materials.length}</td></tr>
+                        <tr><td>Total Customers</td><td>${window.customers.length}</td></tr>
+                        <tr><td>Total Revenue</td><td>${formatCurrency(window.invoices.reduce((sum, inv) => sum + inv.total, 0))}</td></tr>
+                        <tr><td>Pending Payments</td><td>${window.invoices.filter(inv => inv.status === 'Pending').length}</td></tr>
+                    </table>
+                    
+                    <h3>Material Inventory</h3>
+                    <table>
+                        <thead>
+                            <tr><th>Material</th><th>Category</th><th>Quantity</th><th>Unit Price</th><th>Total Value</th></tr>
+                        </thead>
+                        <tbody>
+                            ${window.materials.map(material => `
+                                <tr>
+                                    <td>${material.name}</td>
+                                    <td>${material.category}</td>
+                                    <td>${material.quantity}</td>
+                                    <td>${formatCurrency(material.price)}</td>
+                                    <td>${formatCurrency(material.quantity * material.price)}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            
+            const printWindow = window.open('', '_blank');
+            const printHTML = `
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>Dashboard Report</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; margin: 20px; }
+                        .dashboard-report { max-width: 800px; margin: 0 auto; }
+                        h1, h2, h3 { color: #2c5530; }
+                        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+                        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+                        th { background-color: #f5f5dc; color: #2c5530; }
+                    </style>
+                </head>
+                <body>
+                    ${printContent}
+                </body>
+                </html>
+            `;
+            
+            printWindow.document.write(printHTML);
+            printWindow.document.close();
+            printWindow.focus();
+            
+            setTimeout(() => {
+                printWindow.print();
+                printWindow.close();
+            }, 500);
+        }
+
+        function exportDashboardData() {
+            const dashboardData = [
+                {
+                    'Metric': 'Total Materials',
+                    'Value': window.materials.length,
+                    'Description': 'Total number of materials in inventory'
+                },
+                {
+                    'Metric': 'Total Customers',
+                    'Value': window.customers.length,
+                    'Description': 'Total number of registered customers'
+                },
+                {
+                    'Metric': 'Total Revenue',
+                    'Value': window.invoices.reduce((sum, inv) => sum + inv.total, 0),
+                    'Description': 'Total revenue from all invoices'
+                },
+                {
+                    'Metric': 'Pending Payments',
+                    'Value': window.invoices.filter(inv => inv.status === 'Pending').length,
+                    'Description': 'Number of pending payments'
+                }
+            ];
+            
+            exportToExcel(dashboardData, 'dashboard_report');
+        }
+    </script>
+</body>
+</html>

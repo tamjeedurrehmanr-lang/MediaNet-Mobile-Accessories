@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ghufran Building Materials - Create Invoice</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap');
+        
+        .font-serif { font-family: 'Playfair Display', serif; }
+        .font-sans { font-family: 'Inter', sans-serif; }
+        
+        .bg-primary { background-color: #2c5530; }
+        .bg-secondary { background-color: #f5f5dc; }
+        .text-primary { color: #2c5530; }
+        .text-secondary { color: #f5f5dc; }
+        
+        .hover-lift { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .hover-lift:hover { transform: translateY(-4px); box-shadow: 0 10px 25px rgba(0,0,0,0.15); }
+        
+        .fade-in { animation: fadeIn 0.6s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .nav-button.active { background-color: #1a3a1d; border-left: 4px solid #f5f5dc; }
+    </style>
+</head>
+<body class="bg-secondary font-sans">
+    <!-- Navigation Header -->
+    <nav class="bg-primary shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <h1 class="text-2xl font-serif font-bold text-secondary">Ghufran Building Materials</h1>
+                </div>
+                <div class="flex space-x-1">
+                    <button onclick="navigateTo('dashboard')" class="nav-button px-4 py-2 text-secondary hover:bg-gray-700 rounded-md font-medium transition-colors">
+                        <i class="fas fa-tachometer-alt mr-2"></i>Dashboard
+                    </button>
+                    <button onclick="navigateTo('inventory')" class="nav-button px-4 py-2 text-secondary hover:bg-gray-700 rounded-md font-medium transition-colors">
+                        <i class="fas fa-boxes mr-2"></i>Inventory
+                    </button>
+                    <button onclick="navigateTo('customers')" class="nav-button px-4 py-2 text-secondary hover:bg-gray-700 rounded-md font-medium transition-colors">
+                        <i class="fas fa-users mr-2"></i>Customers
+                    </button>
+                    <button onclick="navigateTo('invoices')" class="nav-button active px-4 py-2 text-secondary hover:bg-gray-700 rounded-md font-medium transition-colors">
+                        <i class="fas fa-file-invoice mr-2"></i>Invoices
+                    </button>
+                    <button onclick="navigateTo('ledger')" class="nav-button px-4 py-2 text-secondary hover:bg-gray-700 rounded-md font-medium transition-colors">
+                        <i class="fas fa-book mr-2"></i>Ledger
+                    </button>
+                    <button onclick="navigateTo('reports')" class="nav-button px-4 py-2 text-secondary hover:bg-gray-700 rounded-md font-medium transition-colors">
+                        <i class="fas fa-chart-bar mr-2"></i>Reports
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Page Header -->
+        <div class="mb-8 fade-in">
+            <h2 class="text-3xl font-serif font-bold text-primary mb-2">Create New Invoice</h2>
+            <p class="text-gray-600">Generate a new invoice for your customers</p>
+        </div>
+
+        <!-- Invoice Form -->
+        <div class="bg-white rounded-lg shadow-md p-6 mb-8 fade-in">
+            <form id="createInvoiceForm">
+                <!-- Customer Selection -->
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Select Customer</label>
+                    <select id="customerSelect" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary" required>
+                        <option value="">Choose a customer...</option>
+                    </select>
+                </div>
+
+                <!-- Invoice Date -->
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Invoice Date</label>
+                    <input type="date" id="invoiceDate" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary" required>
+                </div>
+
+                <!-- Items Section -->
+                <div class="mb-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-semibold text-gray-900">Invoice Items</h3>
+                        <button type="button" onclick="addItem()" class="bg-primary text-secondary px-4 py-2 rounded-md hover:bg-opacity-90 transition-colors">
+                            <i class="fas fa-plus mr-2"></i>Add Item
+                        </button>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full" id="itemsTable">
+                            <thead class="bg-gray-100">
+                                <tr>
+                                    <th class="px-4 py-2 text-left text-sm font-medium text-gray-700">Material</th>
+                                    <th class="px-4 py-2 text-left text-sm font-medium text-gray-700">Quantity</th>
+                                    <th class="px-4 py-2 text-left text-sm font-medium text-gray-700">Unit Price</th>
+                                    <th class="px-4 py-2 text-left text-sm font-medium text-gray-700">Total</th>
+                                    <th class="px-4 py-2 text-left text-sm font-medium text-gray-700">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="itemsTableBody">
+                                <!-- Items will be added dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Invoice Summary -->
+                <div class="bg-gray-50 p-4 rounded-lg mb-6">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-lg font-medium text-gray-700">Subtotal:</span>
+                        <span class="text-lg font-medium text-gray-900" id="subtotal">PKR 0.00</span>
+                    </div>
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-lg font-medium text-gray-700">Tax (0%):</span>
+                        <span class="text-lg font-medium text-gray-900" id="tax">PKR 0.00</span>
+                    </div>
+                    <div class="border-t pt-2 flex justify-between items-center">
+                        <span class="text-xl font-bold text-gray-900">Total:</span>
+                        <span class="text-xl font-bold text-primary" id="total">PKR 0.00</span>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex justify-end space-x-4">
+                    <button type="button" onclick="navigateTo('invoices')" class="px-6 py-2 border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50">
+                        Cancel
+                    </button>
+                    <button type="submit" class="px-6 py-2 bg-primary text-secondary rounded-md hover:bg-opacity-90">
+                        <i class="fas fa-save mr-2"></i>Create Invoice
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="main.js"></script>
+    <script>
+        let invoiceItems = [];
+        let itemCounter = 0;
+
+        function populateCustomerSelect() {
+            const select = document.getElementById('customerSelect');
+            window.customers.forEach(customer => {
+                const option = document.createElement('option');
+                option.value = customer.id;
+                option.textContent = customer.name + ' - ' + customer.phone;
+                select.appendChild(option);
+            });
+        }
+
+        function populateMaterialSelect(selectElement) {
+            selectElement.innerHTML = '<option value="">Select Material...</option>';
+            window.materials.forEach(material => {
+                const option = document.createElement('option');
+                option.value = material.id;
+                option.textContent = material.name + ' (' + material.category + ')';
+                option.dataset.price = material.price;
+                selectElement.appendChild(option);
+            });
+        }
+
+        function addItem() {
+            itemCounter++;
+            const tbody = document.getElementById('itemsTableBody');
+            const row = document.createElement('tr');
+            row.id = `itemRow_${itemCounter}`;
+            
+            row.innerHTML = `
+                <td class="px-4 py-2">
+                    <select class="w-full px-2 py-1 border border-gray-300 rounded material-select" 
+                            onchange="updateItemPrice(${itemCounter})" required>
+                        <option value="">Select Material...</option>
+                    </select>
+                </td>
+                <td class="px-4 py-2">
+                    <input type="number" min="1" value="1" class="w-full px-2 py-1 border border-gray-300 rounded quantity-input"
+                           onchange="updateItemTotal(${itemCounter})" required>
+                </td>
+                <td class="px-4 py-2">
+                    <input type="number" min="0" step="0.01" class="w-full px-2 py-1 border border-gray-300 rounded price-input"
+                           onchange="updateItemTotal(${itemCounter})" required>
+                </td>
+                <td class="px-4 py-2">
+                    <span class="font-medium text-gray-900 item-total">PKR 0.00</span>
+                </td>
+                <td class="px-4 py-2">
+                    <button type="button" onclick="removeItem(${itemCounter})" 
+                            class="text-red-600 hover:text-red-800">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </td>
+            `;
+            
+            tbody.appendChild(row);
+            
+            // Populate the material select
+            const materialSelect = row.querySelector('.material-select');
+            populateMaterialSelect(materialSelect);
+            
+            invoiceItems.push({
+                id: itemCounter,
+                materialId: null,
+                quantity: 1,
+                price: 0,
+                total: 0
+            });
+        }
+
+        function updateItemPrice(itemId) {
+            const row = document.getElementById(`itemRow_${itemId}`);
+            const materialSelect = row.querySelector('.material-select');
+            const priceInput = row.querySelector('.price-input');
+            
+            const selectedOption = materialSelect.options[materialSelect.selectedIndex];
+            const price = parseFloat(selectedOption.dataset.price) || 0;
+            
+            priceInput.value = price;
+            
+            // Update invoice item
+            const item = invoiceItems.find(i => i.id === itemId);
+            if (item) {
+                item.materialId = parseInt(materialSelect.value);
+                item.price = price;
+                updateItemTotal(itemId);
+            }
+        }
+
+        function updateItemTotal(itemId) {
+            const row = document.getElementById(`itemRow_${itemId}`);
+            const quantityInput = row.querySelector('.quantity-input');
+            const priceInput = row.querySelector('.price-input');
+            const totalSpan = row.querySelector('.item-total');
+            
+            const quantity = parseInt(quantityInput.value) || 0;
+            const price = parseFloat(priceInput.value) || 0;
+            const total = quantity * price;
+            
+            totalSpan.textContent = formatCurrency(total);
+            
+            // Update invoice item
+            const item = invoiceItems.find(i => i.id === itemId);
+            if (item) {
+                item.quantity = quantity;
+                item.price = price;
+                item.total = total;
+            }
+            
+            updateInvoiceSummary();
+        }
+
+        function removeItem(itemId) {
+            const row = document.getElementById(`itemRow_${itemId}`);
+            if (row) {
+                row.remove();
+                invoiceItems = invoiceItems.filter(i => i.id !== itemId);
+                updateInvoiceSummary();
+            }
+        }
+
+        function updateInvoiceSummary() {
+            const subtotal = invoiceItems.reduce((sum, item) => sum + item.total, 0);
+            const tax = 0; // No tax for now
+            const total = subtotal + tax;
+            
+            document.getElementById('subtotal').textContent = formatCurrency(subtotal);
+            document.getElementById('tax').textContent = formatCurrency(tax);
+            document.getElementById('total').textContent = formatCurrency(total);
+        }
+
+        // Event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            populateCustomerSelect();
+            document.getElementById('invoiceDate').value = new Date().toISOString().split('T')[0];
+            
+            // Add first item row by default
+            addItem();
+            
+            // Form submission
+            document.getElementById('createInvoiceForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const customerId = parseInt(document.getElementById('customerSelect').value);
+                const invoiceDate = document.getElementById('invoiceDate').value;
+                const total = invoiceItems.reduce((sum, item) => sum + item.total, 0);
+                
+                if (invoiceItems.length === 0) {
+                    alert('Please add at least one item to the invoice.');
+                    return;
+                }
+                
+                // Create new invoice
+                const newInvoice = {
+                    id: Math.max(...window.invoices.map(i => i.id)) + 1,
+                    customerId: customerId,
+                    date: invoiceDate,
+                    total: total,
+                    status: 'Pending'
+                };
+                
+                window.invoices.push(newInvoice);
+                
+                showNotification('Invoice created successfully!', 'success');
+                
+                // Redirect to invoices page after a short delay
+                setTimeout(() => {
+                    navigateTo('invoices');
+                }, 1500);
+            });
+        });
+    </script>
+</body>
+</html>

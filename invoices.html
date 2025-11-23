@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ghufran Building Materials - Invoices</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap');
+        
+        .font-serif { font-family: 'Playfair Display', serif; }
+        .font-sans { font-family: 'Inter', sans-serif; }
+        
+        .bg-primary { background-color: #2c5530; }
+        .bg-secondary { background-color: #f5f5dc; }
+        .text-primary { color: #2c5530; }
+        .text-secondary { color: #f5f5dc; }
+        
+        .hover-lift { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .hover-lift:hover { transform: translateY(-4px); box-shadow: 0 10px 25px rgba(0,0,0,0.15); }
+        
+        .fade-in { animation: fadeIn 0.6s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .nav-button.active { background-color: #1a3a1d; border-left: 4px solid #f5f5dc; }
+    </style>
+</head>
+<body class="bg-secondary font-sans">
+    <!-- Navigation Header -->
+    <nav class="bg-primary shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <h1 class="text-2xl font-serif font-bold text-secondary">Ghufran Building Materials</h1>
+                </div>
+                <div class="flex space-x-1">
+                    <button onclick="navigateTo('dashboard')" class="nav-button px-4 py-2 text-secondary hover:bg-gray-700 rounded-md font-medium transition-colors">
+                        <i class="fas fa-tachometer-alt mr-2"></i>Dashboard
+                    </button>
+                    <button onclick="navigateTo('inventory')" class="nav-button px-4 py-2 text-secondary hover:bg-gray-700 rounded-md font-medium transition-colors">
+                        <i class="fas fa-boxes mr-2"></i>Inventory
+                    </button>
+                    <button onclick="navigateTo('customers')" class="nav-button px-4 py-2 text-secondary hover:bg-gray-700 rounded-md font-medium transition-colors">
+                        <i class="fas fa-users mr-2"></i>Customers
+                    </button>
+                    <button onclick="navigateTo('invoices')" class="nav-button active px-4 py-2 text-secondary hover:bg-gray-700 rounded-md font-medium transition-colors">
+                        <i class="fas fa-file-invoice mr-2"></i>Invoices
+                    </button>
+                    <button onclick="navigateTo('ledger')" class="nav-button px-4 py-2 text-secondary hover:bg-gray-700 rounded-md font-medium transition-colors">
+                        <i class="fas fa-book mr-2"></i>Ledger
+                    </button>
+                    <button onclick="navigateTo('reports')" class="nav-button px-4 py-2 text-secondary hover:bg-gray-700 rounded-md font-medium transition-colors">
+                        <i class="fas fa-chart-bar mr-2"></i>Reports
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Page Header -->
+        <div class="mb-8 fade-in">
+            <h2 class="text-3xl font-serif font-bold text-primary mb-2">Invoice Management</h2>
+            <p class="text-gray-600">Manage your invoices and payment tracking</p>
+        </div>
+
+        <!-- Invoice Stats -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white rounded-lg shadow-md p-6 hover-lift fade-in">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">Total Invoices</p>
+                        <p class="text-2xl font-bold text-primary" id="totalInvoicesCount">24</p>
+                    </div>
+                    <div class="bg-primary bg-opacity-10 p-3 rounded-full">
+                        <i class="fas fa-file-invoice text-primary text-xl"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-md p-6 hover-lift fade-in">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">Paid Invoices</p>
+                        <p class="text-2xl font-bold text-green-600" id="paidInvoicesCount">18</p>
+                    </div>
+                    <div class="bg-green-100 p-3 rounded-full">
+                        <i class="fas fa-check-circle text-green-600 text-xl"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-md p-6 hover-lift fade-in">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">Pending Invoices</p>
+                        <p class="text-2xl font-bold text-orange-600" id="pendingInvoicesCount">6</p>
+                    </div>
+                    <div class="bg-orange-100 p-3 rounded-full">
+                        <i class="fas fa-clock text-orange-600 text-xl"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-md p-6 hover-lift fade-in">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">Overdue Invoices</p>
+                        <p class="text-2xl font-bold text-red-600" id="overdueInvoicesCount">2</p>
+                    </div>
+                    <div class="bg-red-100 p-3 rounded-full">
+                        <i class="fas fa-exclamation-triangle text-red-600 text-xl"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="bg-white rounded-lg shadow-md p-6 mb-6 fade-in">
+            <div class="flex flex-col md:flex-row gap-4 items-center justify-between">
+                <div class="flex-1 max-w-md">
+                    <div class="relative">
+                        <input type="text" id="searchInput" placeholder="Search invoices..." 
+                               class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
+                        <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+                    </div>
+                </div>
+                <div class="flex gap-2">
+                    <select id="statusFilter" class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
+                        <option value="">All Status</option>
+                        <option value="Paid">Paid</option>
+                        <option value="Pending">Pending</option>
+                        <option value="Overdue">Overdue</option>
+                    </select>
+                    <button onclick="exportInvoicesToExcel()" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors font-medium">
+                        <i class="fas fa-file-excel mr-2"></i>Export Excel
+                    </button>
+                    <button onclick="navigateTo('create-invoice')" class="bg-primary text-secondary px-6 py-2 rounded-lg hover:bg-opacity-90 transition-colors font-medium">
+                        <i class="fas fa-plus mr-2"></i>Create Invoice
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Invoices Table -->
+        <div class="bg-white rounded-lg shadow-md overflow-hidden fade-in">
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead class="bg-primary text-secondary">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-sm font-medium uppercase tracking-wider">Invoice #</th>
+                            <th class="px-6 py-3 text-left text-sm font-medium uppercase tracking-wider">Customer</th>
+                            <th class="px-6 py-3 text-left text-sm font-medium uppercase tracking-wider">Date</th>
+                            <th class="px-6 py-3 text-left text-sm font-medium uppercase tracking-wider">Amount</th>
+                            <th class="px-6 py-3 text-left text-sm font-medium uppercase tracking-wider">Status</th>
+                            <th class="px-6 py-3 text-left text-sm font-medium uppercase tracking-wider">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="invoicesTableBody" class="bg-white divide-y divide-gray-200">
+                        <!-- Invoices will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Invoice Details Modal -->
+    <div id="invoiceDetailsModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center">
+        <div class="bg-white rounded-lg p-6 w-full max-w-2xl mx-4 max-h-screen overflow-y-auto">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold text-primary">Invoice Details</h3>
+                <button onclick="closeModal('invoiceDetailsModal')" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <div id="invoiceDetailsContent">
+                <!-- Invoice details will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <script src="main.js"></script>
+    <script>
+        // Invoices-specific functionality
+        let filteredInvoices = [...window.invoices];
+
+        // Extended invoice data for demo
+        const extendedInvoices = [
+            { id: 1, customerId: 1, date: '2024-11-20', total: 15000, status: 'Paid', items: [
+                { name: 'Portland Cement', quantity: 10, price: 1200, total: 12000 },
+                { name: 'Steel Bars 16mm', quantity: 1, price: 3000, total: 3000 }
+            ]},
+            { id: 2, customerId: 2, date: '2024-11-21', total: 25000, status: 'Pending', items: [
+                { name: 'Red Bricks', quantity: 1000, price: 12, total: 12000 },
+                { name: 'River Sand', quantity: 5, price: 800, total: 4000 },
+                { name: 'Ceramic Tiles', quantity: 4, price: 2500, total: 10000 }
+            ]},
+            { id: 3, customerId: 3, date: '2024-11-22', total: 18000, status: 'Paid', items: [
+                { name: 'Weather Shield Paint', quantity: 10, price: 1800, total: 18000 }
+            ]},
+            { id: 4, customerId: 1, date: '2024-11-23', total: 22000, status: 'Pending', items: [
+                { name: 'Steel Bars 12mm', quantity: 5, price: 3500, total: 17500 },
+                { name: 'Cement Bags', quantity: 5, price: 900, total: 4500 }
+            ]},
+            { id: 5, customerId: 4, date: '2024-11-24', total: 35000, status: 'Overdue', items: [
+                { name: 'Marble Tiles', quantity: 15, price: 2200, total: 33000 },
+                { name: 'Grout', quantity: 10, price: 200, total: 2000 }
+            ]}
+        ];
+
+        function renderInvoicesTable(invoicesToRender = filteredInvoices) {
+            const tbody = document.getElementById('invoicesTableBody');
+            tbody.innerHTML = '';
+
+            invoicesToRender.forEach(invoice => {
+                const customer = window.customers.find(c => c.id === invoice.customerId);
+                const customerName = customer ? customer.name : 'Unknown Customer';
+                
+                const statusClass = {
+                    'Paid': 'text-green-600 bg-green-100',
+                    'Pending': 'text-orange-600 bg-orange-100',
+                    'Overdue': 'text-red-600 bg-red-100'
+                }[invoice.status] || 'text-gray-600 bg-gray-100';
+
+                const row = document.createElement('tr');
+                row.className = 'hover:bg-gray-50 transition-colors';
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                        #${invoice.id.toString().padStart(4, '0')}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm font-medium text-gray-900">${customerName}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        ${formatDate(invoice.date)}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                        ${formatCurrency(invoice.total)}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${statusClass}">
+                            ${invoice.status}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        <button onclick="viewInvoiceDetails(${invoice.id})" class="text-blue-600 hover:text-blue-900 mr-3">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button onclick="printInvoice(${invoice.id})" class="text-green-600 hover:text-green-900 mr-3">
+                            <i class="fas fa-print"></i>
+                        </button>
+                        <button onclick="deleteInvoice(${invoice.id})" class="text-red-600 hover:text-red-900">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+
+            updateInvoiceStats();
+        }
+
+        function filterInvoices() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const statusFilter = document.getElementById('statusFilter').value;
+
+            filteredInvoices = extendedInvoices.filter(invoice => {
+                const customer = window.customers.find(c => c.id === invoice.customerId);
+                const customerName = customer ? customer.name.toLowerCase() : '';
+                
+                const matchesSearch = customerName.includes(searchTerm) ||
+                                    invoice.id.toString().includes(searchTerm);
+                const matchesStatus = !statusFilter || invoice.status === statusFilter;
+                
+                return matchesSearch && matchesStatus;
+            });
+
+            renderInvoicesTable();
+        }
+
+        function viewInvoiceDetails(invoiceId) {
+            const invoice = extendedInvoices.find(i => i.id === invoiceId);
+            const customer = window.customers.find(c => c.id === invoice.customerId);
+            
+            if (invoice && customer) {
+                const content = `
+                    <div class="bg-gray-50 p-4 rounded-lg mb-4">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <h4 class="font-semibold text-gray-700">Invoice #${invoice.id.toString().padStart(4, '0')}</h4>
+                                <p class="text-sm text-gray-600">Date: ${formatDate(invoice.date)}</p>
+                                <p class="text-sm text-gray-600">Status: <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
+                                    invoice.status === 'Paid' ? 'text-green-600 bg-green-100' :
+                                    invoice.status === 'Pending' ? 'text-orange-600 bg-orange-100' :
+                                    'text-red-600 bg-red-100'
+                                }">${invoice.status}</span></p>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-gray-700">Customer</h4>
+                                <p class="text-sm text-gray-600">${customer.name}</p>
+                                <p class="text-sm text-gray-600">${customer.phone}</p>
+                                <p class="text-sm text-gray-600">${customer.address}</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="w-full mb-4">
+                            <thead class="bg-gray-100">
+                                <tr>
+                                    <th class="px-4 py-2 text-left text-sm font-medium text-gray-700">Item</th>
+                                    <th class="px-4 py-2 text-left text-sm font-medium text-gray-700">Quantity</th>
+                                    <th class="px-4 py-2 text-left text-sm font-medium text-gray-700">Unit Price</th>
+                                    <th class="px-4 py-2 text-left text-sm font-medium text-gray-700">Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${invoice.items.map(item => `
+                                    <tr class="border-b">
+                                        <td class="px-4 py-2 text-sm text-gray-900">${item.name}</td>
+                                        <td class="px-4 py-2 text-sm text-gray-900">${item.quantity}</td>
+                                        <td class="px-4 py-2 text-sm text-gray-900">${formatCurrency(item.price)}</td>
+                                        <td class="px-4 py-2 text-sm font-medium text-gray-900">${formatCurrency(item.total)}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="flex justify-end">
+                        <div class="bg-gray-100 p-4 rounded-lg">
+                            <div class="text-right">
+                                <p class="text-lg font-bold text-gray-900">Total: ${formatCurrency(invoice.total)}</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-end mt-4 space-x-2">
+                        <button onclick="printInvoice(${invoice.id})" class="bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700">
+                            <i class="fas fa-print mr-2"></i>Print
+                        </button>
+                        <button onclick="markAsPaid(${invoice.id})" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 ${invoice.status === 'Paid' ? 'opacity-50 cursor-not-allowed' : ''}" ${invoice.status === 'Paid' ? 'disabled' : ''}>
+                            <i class="fas fa-check mr-2"></i>Mark as Paid
+                        </button>
+                    </div>
+                `;
+                
+                document.getElementById('invoiceDetailsContent').innerHTML = content;
+                openModal('invoiceDetailsModal');
+            }
+        }
+
+        function printInvoice(invoiceId) {
+            const invoice = extendedInvoices.find(i => i.id === invoiceId);
+            const customer = window.customers.find(c => c.id === invoice.customerId);
+            
+            if (!invoice || !customer) {
+                showNotification('Invoice or customer not found', 'error');
+                return;
+            }
+            
+            // Create print content
+            const printContent = `
+                <div class="invoice-container">
+                    <div class="invoice-header">
+                        <h1>INVOICE</h1>
+                        <div class="invoice-details">
+                            <p><strong>Invoice #:</strong> ${invoice.id.toString().padStart(4, '0')}</p>
+                            <p><strong>Date:</strong> ${formatDate(invoice.date)}</p>
+                            <p><strong>Status:</strong> ${invoice.status}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="customer-info">
+                        <h3>Bill To:</h3>
+                        <p><strong>${customer.name}</strong></p>
+                        <p>${customer.phone}</p>
+                        <p>${customer.address}</p>
+                    </div>
+                    
+                    <table class="invoice-table">
+                        <thead>
+                            <tr>
+                                <th>Description</th>
+                                <th>Quantity</th>
+                                <th>Unit Price</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${invoice.items.map(item => `
+                                <tr>
+                                    <td>${item.name}</td>
+                                    <td>${item.quantity}</td>
+                                    <td>${formatCurrency(item.price)}</td>
+                                    <td>${formatCurrency(item.total)}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                    
+                    <div class="invoice-total">
+                        <p><strong>Total: ${formatCurrency(invoice.total)}</strong></p>
+                    </div>
+                    
+                    <div class="invoice-footer">
+                        <p>Thank you for your business!</p>
+                        <p>Payment terms: Net 30 days</p>
+                    </div>
+                </div>
+            `;
+            
+            const printWindow = window.open('', '_blank');
+            const printHTML = `
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>Invoice #${invoice.id.toString().padStart(4, '0')}</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; margin: 20px; }
+                        .invoice-container { max-width: 800px; margin: 0 auto; }
+                        .invoice-header { text-align: center; border-bottom: 2px solid #2c5530; padding-bottom: 20px; margin-bottom: 30px; }
+                        .invoice-header h1 { color: #2c5530; margin: 0; }
+                        .invoice-details { margin-top: 20px; }
+                        .invoice-details p { margin: 5px 0; }
+                        .customer-info { margin-bottom: 30px; }
+                        .customer-info h3 { color: #2c5530; margin-bottom: 10px; }
+                        .customer-info p { margin: 5px 0; }
+                        .invoice-table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+                        .invoice-table th, .invoice-table td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+                        .invoice-table th { background-color: #f5f5dc; color: #2c5530; font-weight: bold; }
+                        .invoice-total { text-align: right; margin: 30px 0; font-size: 18px; }
+                        .invoice-footer { text-align: center; margin-top: 40px; padding-top: 20px; border-top: 1px solid #ddd; }
+                        .invoice-footer p { margin: 5px 0; color: #666; }
+                    </style>
+                </head>
+                <body>
+                    ${printContent}
+                </body>
+                </html>
+            `;
+            
+            printWindow.document.write(printHTML);
+            printWindow.document.close();
+            printWindow.focus();
+            
+            setTimeout(() => {
+                printWindow.print();
+                printWindow.close();
+            }, 500);
+        }
+
+        function deleteInvoice(invoiceId) {
+            if (confirm('Are you sure you want to delete this invoice?')) {
+                const index = extendedInvoices.findIndex(i => i.id === invoiceId);
+                if (index !== -1) {
+                    extendedInvoices.splice(index, 1);
+                    filterInvoices();
+                    showNotification('Invoice deleted successfully!', 'success');
+                }
+            }
+        }
+
+        function markAsPaid(invoiceId) {
+            const invoice = extendedInvoices.find(i => i.id === invoiceId);
+            if (invoice) {
+                invoice.status = 'Paid';
+                filterInvoices();
+                closeModal('invoiceDetailsModal');
+                showNotification('Invoice marked as paid!', 'success');
+            }
+        }
+
+        function updateInvoiceStats() {
+            const totalInvoices = extendedInvoices.length;
+            const paidInvoices = extendedInvoices.filter(i => i.status === 'Paid').length;
+            const pendingInvoices = extendedInvoices.filter(i => i.status === 'Pending').length;
+            const overdueInvoices = extendedInvoices.filter(i => i.status === 'Overdue').length;
+
+            document.getElementById('totalInvoicesCount').textContent = totalInvoices;
+            document.getElementById('paidInvoicesCount').textContent = paidInvoices;
+            document.getElementById('pendingInvoicesCount').textContent = pendingInvoices;
+            document.getElementById('overdueInvoicesCount').textContent = overdueInvoices;
+        }
+
+        // Event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            filteredInvoices = [...extendedInvoices];
+            renderInvoicesTable();
+
+            document.getElementById('searchInput').addEventListener('input', filterInvoices);
+            document.getElementById('statusFilter').addEventListener('change', filterInvoices);
+        });
+
+        // Export functionality
+        function exportInvoicesToExcel() {
+            const exportData = filteredInvoices.map(invoice => {
+                const customer = window.customers.find(c => c.id === invoice.customerId);
+                return {
+                    'Invoice #': invoice.id.toString().padStart(4, '0'),
+                    'Customer Name': customer ? customer.name : 'Unknown Customer',
+                    'Date': formatDate(invoice.date),
+                    'Amount (PKR)': invoice.total,
+                    'Status': invoice.status
+                };
+            });
+            
+            exportToExcel(exportData, 'invoices_report');
+        }
+    </script>
+</body>
+</html>

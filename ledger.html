@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ghufran Building Materials - Ledger</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap');
+        
+        .font-serif { font-family: 'Playfair Display', serif; }
+        .font-sans { font-family: 'Inter', sans-serif; }
+        
+        .bg-primary { background-color: #2c5530; }
+        .bg-secondary { background-color: #f5f5dc; }
+        .text-primary { color: #2c5530; }
+        .text-secondary { color: #f5f5dc; }
+        
+        .hover-lift { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .hover-lift:hover { transform: translateY(-4px); box-shadow: 0 10px 25px rgba(0,0,0,0.15); }
+        
+        .fade-in { animation: fadeIn 0.6s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .nav-button.active { background-color: #1a3a1d; border-left: 4px solid #f5f5dc; }
+    </style>
+</head>
+<body class="bg-secondary font-sans">
+    <!-- Navigation Header -->
+    <nav class="bg-primary shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <h1 class="text-2xl font-serif font-bold text-secondary">Ghufran Building Materials</h1>
+                </div>
+                <div class="flex space-x-1">
+                    <button onclick="navigateTo('dashboard')" class="nav-button px-4 py-2 text-secondary hover:bg-gray-700 rounded-md font-medium transition-colors">
+                        <i class="fas fa-tachometer-alt mr-2"></i>Dashboard
+                    </button>
+                    <button onclick="navigateTo('inventory')" class="nav-button px-4 py-2 text-secondary hover:bg-gray-700 rounded-md font-medium transition-colors">
+                        <i class="fas fa-boxes mr-2"></i>Inventory
+                    </button>
+                    <button onclick="navigateTo('customers')" class="nav-button px-4 py-2 text-secondary hover:bg-gray-700 rounded-md font-medium transition-colors">
+                        <i class="fas fa-users mr-2"></i>Customers
+                    </button>
+                    <button onclick="navigateTo('invoices')" class="nav-button px-4 py-2 text-secondary hover:bg-gray-700 rounded-md font-medium transition-colors">
+                        <i class="fas fa-file-invoice mr-2"></i>Invoices
+                    </button>
+                    <button onclick="navigateTo('ledger')" class="nav-button active px-4 py-2 text-secondary hover:bg-gray-700 rounded-md font-medium transition-colors">
+                        <i class="fas fa-book mr-2"></i>Ledger
+                    </button>
+                    <button onclick="navigateTo('reports')" class="nav-button px-4 py-2 text-secondary hover:bg-gray-700 rounded-md font-medium transition-colors">
+                        <i class="fas fa-chart-bar mr-2"></i>Reports
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Page Header -->
+        <div class="mb-8 fade-in">
+            <h2 class="text-3xl font-serif font-bold text-primary mb-2">General Ledger</h2>
+            <p class="text-gray-600">Track all financial transactions and account balances</p>
+        </div>
+
+        <!-- Account Summary -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white rounded-lg shadow-md p-6 hover-lift fade-in">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">Cash Account</p>
+                        <p class="text-2xl font-bold text-green-600" id="cashBalance">PKR 485,750</p>
+                    </div>
+                    <div class="bg-green-100 p-3 rounded-full">
+                        <i class="fas fa-money-bill-wave text-green-600 text-xl"></i>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <span class="text-sm text-green-600 font-medium">+12% from last month</span>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-md p-6 hover-lift fade-in">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">Accounts Receivable</p>
+                        <p class="text-2xl font-bold text-orange-600" id="receivableBalance">PKR 125,400</p>
+                    </div>
+                    <div class="bg-orange-100 p-3 rounded-full">
+                        <i class="fas fa-hand-holding-usd text-orange-600 text-xl"></i>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <span class="text-sm text-orange-600 font-medium">7 pending invoices</span>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-md p-6 hover-lift fade-in">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">Inventory Value</p>
+                        <p class="text-2xl font-bold text-blue-600" id="inventoryValue">PKR 2,850,000</p>
+                    </div>
+                    <div class="bg-blue-100 p-3 rounded-full">
+                        <i class="fas fa-boxes text-blue-600 text-xl"></i>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <span class="text-sm text-blue-600 font-medium">24 materials in stock</span>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-md p-6 hover-lift fade-in">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">Total Assets</p>
+                        <p class="text-2xl font-bold text-primary" id="totalAssets">PKR 3,461,150</p>
+                    </div>
+                    <div class="bg-primary bg-opacity-10 p-3 rounded-full">
+                        <i class="fas fa-chart-line text-primary text-xl"></i>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <span class="text-sm text-green-600 font-medium">+8.5% from last month</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ledger Entries -->
+        <div class="bg-white rounded-lg shadow-md overflow-hidden fade-in">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h3 class="text-lg font-semibold text-gray-900">Recent Transactions</h3>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead class="bg-gray-100">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-sm font-medium text-gray-700">Date</th>
+                            <th class="px-6 py-3 text-left text-sm font-medium text-gray-700">Description</th>
+                            <th class="px-6 py-3 text-left text-sm font-medium text-gray-700">Account</th>
+                            <th class="px-6 py-3 text-left text-sm font-medium text-gray-700">Debit (PKR)</th>
+                            <th class="px-6 py-3 text-left text-sm font-medium text-gray-700">Credit (PKR)</th>
+                            <th class="px-6 py-3 text-left text-sm font-medium text-gray-700">Balance (PKR)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ledgerEntries" class="bg-white divide-y divide-gray-200">
+                        <!-- Ledger entries will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="main.js"></script>
+    <script>
+        // Sample ledger entries
+        const ledgerEntries = [
+            {
+                date: '2024-11-24',
+                description: 'Invoice #0001 - Ahmed Construction',
+                account: 'Accounts Receivable',
+                debit: 15000,
+                credit: 0,
+                balance: 485750
+            },
+            {
+                date: '2024-11-24',
+                description: 'Invoice #0001 - Sales Revenue',
+                account: 'Sales Revenue',
+                debit: 0,
+                credit: 15000,
+                balance: 485750
+            },
+            {
+                date: '2024-11-23',
+                description: 'Payment Received - Hassan Builders',
+                account: 'Cash Account',
+                debit: 25000,
+                credit: 0,
+                balance: 470750
+            },
+            {
+                date: '2024-11-23',
+                description: 'Payment Received - Hassan Builders',
+                account: 'Accounts Receivable',
+                debit: 0,
+                credit: 25000,
+                balance: 470750
+            },
+            {
+                date: '2024-11-22',
+                description: 'Purchase - Portland Cement (100 bags)',
+                account: 'Inventory',
+                debit: 120000,
+                credit: 0,
+                balance: 445750
+            },
+            {
+                date: '2024-11-22',
+                description: 'Purchase - Portland Cement (100 bags)',
+                account: 'Cash Account',
+                debit: 0,
+                credit: 120000,
+                balance: 445750
+            },
+            {
+                date: '2024-11-21',
+                description: 'Invoice #0002 - Ali & Sons',
+                account: 'Accounts Receivable',
+                debit: 18000,
+                credit: 0,
+                balance: 565750
+            },
+            {
+                date: '2024-11-21',
+                description: 'Invoice #0002 - Sales Revenue',
+                account: 'Sales Revenue',
+                debit: 0,
+                credit: 18000,
+                balance: 565750
+            },
+            {
+                date: '2024-11-20',
+                description: 'Payment Received - Nadeem Corporation',
+                account: 'Cash Account',
+                debit: 35000,
+                credit: 0,
+                balance: 547750
+            },
+            {
+                date: '2024-11-20',
+                description: 'Payment Received - Nadeem Corporation',
+                account: 'Accounts Receivable',
+                debit: 0,
+                credit: 35000,
+                balance: 547750
+            }
+        ];
+
+        function renderLedgerEntries() {
+            const tbody = document.getElementById('ledgerEntries');
+            tbody.innerHTML = '';
+
+            ledgerEntries.forEach(entry => {
+                const row = document.createElement('tr');
+                row.className = 'hover:bg-gray-50 transition-colors';
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        ${formatDate(entry.date)}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm font-medium text-gray-900">${entry.description}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-primary bg-opacity-10 text-primary">
+                            ${entry.account}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                        ${entry.debit > 0 ? formatCurrency(entry.debit) : '-'}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                        ${entry.credit > 0 ? formatCurrency(entry.credit) : '-'}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-gray-900">
+                        ${formatCurrency(entry.balance)}
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function updateAccountSummary() {
+            // Calculate totals from ledger entries
+            const cashDebits = ledgerEntries
+                .filter(entry => entry.account === 'Cash Account')
+                .reduce((sum, entry) => sum + entry.debit, 0);
+            const cashCredits = ledgerEntries
+                .filter(entry => entry.account === 'Cash Account')
+                .reduce((sum, entry) => sum + entry.credit, 0);
+            const cashBalance = cashDebits - cashCredits;
+            
+            const receivableDebits = ledgerEntries
+                .filter(entry => entry.account === 'Accounts Receivable')
+                .reduce((sum, entry) => sum + entry.debit, 0);
+            const receivableCredits = ledgerEntries
+                .filter(entry => entry.account === 'Accounts Receivable')
+                .reduce((sum, entry) => sum + entry.credit, 0);
+            const receivableBalance = receivableDebits - receivableCredits;
+            
+            const inventoryValue = window.materials.reduce((sum, material) => 
+                sum + (material.quantity * material.price), 0);
+            
+            const totalAssets = cashBalance + receivableBalance + inventoryValue;
+            
+            document.getElementById('cashBalance').textContent = formatCurrency(cashBalance);
+            document.getElementById('receivableBalance').textContent = formatCurrency(receivableBalance);
+            document.getElementById('inventoryValue').textContent = formatCurrency(inventoryValue);
+            document.getElementById('totalAssets').textContent = formatCurrency(totalAssets);
+        }
+
+        // Event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            renderLedgerEntries();
+            updateAccountSummary();
+        });
+    </script>
+</body>
+</html>

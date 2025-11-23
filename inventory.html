@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ghufran Building Materials - Inventory</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap');
+        
+        .font-serif { font-family: 'Playfair Display', serif; }
+        .font-sans { font-family: 'Inter', sans-serif; }
+        
+        .bg-primary { background-color: #2c5530; }
+        .bg-secondary { background-color: #f5f5dc; }
+        .text-primary { color: #2c5530; }
+        .text-secondary { color: #f5f5dc; }
+        
+        .hover-lift { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .hover-lift:hover { transform: translateY(-4px); box-shadow: 0 10px 25px rgba(0,0,0,0.15); }
+        
+        .fade-in { animation: fadeIn 0.6s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .nav-button.active { background-color: #1a3a1d; border-left: 4px solid #f5f5dc; }
+    </style>
+</head>
+<body class="bg-secondary font-sans">
+    <!-- Navigation Header -->
+    <nav class="bg-primary shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <h1 class="text-2xl font-serif font-bold text-secondary">Ghufran Building Materials</h1>
+                </div>
+                <div class="flex space-x-1">
+                    <button onclick="navigateTo('dashboard')" class="nav-button px-4 py-2 text-secondary hover:bg-gray-700 rounded-md font-medium transition-colors">
+                        <i class="fas fa-tachometer-alt mr-2"></i>Dashboard
+                    </button>
+                    <button onclick="navigateTo('inventory')" class="nav-button active px-4 py-2 text-secondary hover:bg-gray-700 rounded-md font-medium transition-colors">
+                        <i class="fas fa-boxes mr-2"></i>Inventory
+                    </button>
+                    <button onclick="navigateTo('customers')" class="nav-button px-4 py-2 text-secondary hover:bg-gray-700 rounded-md font-medium transition-colors">
+                        <i class="fas fa-users mr-2"></i>Customers
+                    </button>
+                    <button onclick="navigateTo('invoices')" class="nav-button px-4 py-2 text-secondary hover:bg-gray-700 rounded-md font-medium transition-colors">
+                        <i class="fas fa-file-invoice mr-2"></i>Invoices
+                    </button>
+                    <button onclick="navigateTo('ledger')" class="nav-button px-4 py-2 text-secondary hover:bg-gray-700 rounded-md font-medium transition-colors">
+                        <i class="fas fa-book mr-2"></i>Ledger
+                    </button>
+                    <button onclick="navigateTo('reports')" class="nav-button px-4 py-2 text-secondary hover:bg-gray-700 rounded-md font-medium transition-colors">
+                        <i class="fas fa-chart-bar mr-2"></i>Reports
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Page Header -->
+        <div class="mb-8 fade-in">
+            <h2 class="text-3xl font-serif font-bold text-primary mb-2">Inventory Management</h2>
+            <p class="text-gray-600">Manage your building materials stock and inventory levels</p>
+        </div>
+
+        <!-- Search and Filter Section -->
+        <div class="bg-white rounded-lg shadow-md p-6 mb-6 fade-in">
+            <div class="flex flex-col md:flex-row gap-4 items-center justify-between">
+                <div class="flex-1 max-w-md">
+                    <div class="relative">
+                        <input type="text" id="searchInput" placeholder="Search materials..." 
+                               class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
+                        <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+                    </div>
+                </div>
+                <div class="flex gap-2">
+                    <select id="categoryFilter" class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
+                        <option value="">All Categories</option>
+                        <option value="Cement">Cement</option>
+                        <option value="Steel">Steel</option>
+                        <option value="Bricks">Bricks</option>
+                        <option value="Sand">Sand</option>
+                        <option value="Tiles">Tiles</option>
+                        <option value="Paint">Paint</option>
+                    </select>
+                    <button onclick="exportInventoryToExcel()" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors font-medium">
+                        <i class="fas fa-file-excel mr-2"></i>Export Excel
+                    </button>
+                    <button onclick="openModal('addMaterialModal')" class="bg-primary text-secondary px-6 py-2 rounded-lg hover:bg-opacity-90 transition-colors font-medium">
+                        <i class="fas fa-plus mr-2"></i>Add Material
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Inventory Table -->
+        <div class="bg-white rounded-lg shadow-md overflow-hidden fade-in">
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead class="bg-primary text-secondary">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-sm font-medium uppercase tracking-wider">Material</th>
+                            <th class="px-6 py-3 text-left text-sm font-medium uppercase tracking-wider">Category</th>
+                            <th class="px-6 py-3 text-left text-sm font-medium uppercase tracking-wider">Stock</th>
+                            <th class="px-6 py-3 text-left text-sm font-medium uppercase tracking-wider">Unit Price</th>
+                            <th class="px-6 py-3 text-left text-sm font-medium uppercase tracking-wider">Total Value</th>
+                            <th class="px-6 py-3 text-left text-sm font-medium uppercase tracking-wider">Status</th>
+                            <th class="px-6 py-3 text-left text-sm font-medium uppercase tracking-wider">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="materialsTableBody" class="bg-white divide-y divide-gray-200">
+                        <!-- Materials will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Low Stock Alert -->
+        <div id="lowStockAlert" class="mt-6 bg-yellow-50 border-l-4 border-yellow-400 p-4 hidden">
+            <div class="flex">
+                <div class="flex-shrink-0">
+                    <i class="fas fa-exclamation-triangle text-yellow-400"></i>
+                </div>
+                <div class="ml-3">
+                    <p class="text-sm text-yellow-700">
+                        <strong>Low Stock Alert:</strong> Some materials are running low and need restocking.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Material Modal -->
+    <div id="addMaterialModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center">
+        <div class="bg-white rounded-lg p-6 w-full max-w-md mx-4">
+            <h3 class="text-xl font-bold text-primary mb-4">Add New Material</h3>
+            <form id="addMaterialForm">
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Material Name</label>
+                    <input type="text" id="materialName" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary" required>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Category</label>
+                    <select id="materialCategory" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary" required>
+                        <option value="">Select Category</option>
+                        <option value="Cement">Cement</option>
+                        <option value="Steel">Steel</option>
+                        <option value="Bricks">Bricks</option>
+                        <option value="Sand">Sand</option>
+                        <option value="Tiles">Tiles</option>
+                        <option value="Paint">Paint</option>
+                    </select>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Quantity</label>
+                    <input type="number" id="materialQuantity" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary" required>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Unit Price (PKR)</label>
+                    <input type="number" id="materialPrice" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary" required>
+                </div>
+                <div class="flex justify-end space-x-2">
+                    <button type="button" onclick="closeModal('addMaterialModal')" class="px-4 py-2 text-gray-600 hover:text-gray-800">Cancel</button>
+                    <button type="submit" class="px-4 py-2 bg-primary text-secondary rounded-md hover:bg-opacity-90">Add Material</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Material Modal -->
+    <div id="editMaterialModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center">
+        <div class="bg-white rounded-lg p-6 w-full max-w-md mx-4">
+            <h3 class="text-xl font-bold text-primary mb-4">Edit Material</h3>
+            <form id="editMaterialForm">
+                <input type="hidden" id="editMaterialId">
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Material Name</label>
+                    <input type="text" id="editMaterialName" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary" required>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Category</label>
+                    <select id="editMaterialCategory" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary" required>
+                        <option value="Cement">Cement</option>
+                        <option value="Steel">Steel</option>
+                        <option value="Bricks">Bricks</option>
+                        <option value="Sand">Sand</option>
+                        <option value="Tiles">Tiles</option>
+                        <option value="Paint">Paint</option>
+                    </select>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Quantity</label>
+                    <input type="number" id="editMaterialQuantity" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary" required>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Unit Price (PKR)</label>
+                    <input type="number" id="editMaterialPrice" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary" required>
+                </div>
+                <div class="flex justify-end space-x-2">
+                    <button type="button" onclick="closeModal('editMaterialModal')" class="px-4 py-2 text-gray-600 hover:text-gray-800">Cancel</button>
+                    <button type="submit" class="px-4 py-2 bg-primary text-secondary rounded-md hover:bg-opacity-90">Update Material</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="main.js"></script>
+    <script>
+        // Inventory-specific functionality
+        let filteredMaterials = [...window.materials];
+
+        function renderMaterialsTable(materialsToRender = filteredMaterials) {
+            const tbody = document.getElementById('materialsTableBody');
+            tbody.innerHTML = '';
+
+            materialsToRender.forEach(material => {
+                const totalValue = material.quantity * material.price;
+                const status = material.quantity < 50 ? 'Low Stock' : 'In Stock';
+                const statusClass = material.quantity < 50 ? 'text-red-600 bg-red-100' : 'text-green-600 bg-green-100';
+
+                const row = document.createElement('tr');
+                row.className = 'hover:bg-gray-50 transition-colors';
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm font-medium text-gray-900">${material.name}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-primary bg-opacity-10 text-primary">
+                            ${material.category}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${material.quantity}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${formatCurrency(material.price)}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${formatCurrency(totalValue)}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${statusClass}">
+                            ${status}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        <button onclick="editMaterial(${material.id})" class="text-blue-600 hover:text-blue-900 mr-3">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button onclick="deleteMaterial(${material.id})" class="text-red-600 hover:text-red-900">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+
+            checkLowStock();
+        }
+
+        function filterMaterials() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const categoryFilter = document.getElementById('categoryFilter').value;
+
+            filteredMaterials = window.materials.filter(material => {
+                const matchesSearch = material.name.toLowerCase().includes(searchTerm) ||
+                                    material.category.toLowerCase().includes(searchTerm);
+                const matchesCategory = !categoryFilter || material.category === categoryFilter;
+                
+                return matchesSearch && matchesCategory;
+            });
+
+            renderMaterialsTable();
+        }
+
+        function editMaterial(materialId) {
+            const material = window.materials.find(m => m.id === materialId);
+            if (material) {
+                document.getElementById('editMaterialId').value = material.id;
+                document.getElementById('editMaterialName').value = material.name;
+                document.getElementById('editMaterialCategory').value = material.category;
+                document.getElementById('editMaterialQuantity').value = material.quantity;
+                document.getElementById('editMaterialPrice').value = material.price;
+                
+                openModal('editMaterialModal');
+            }
+        }
+
+        function deleteMaterial(materialId) {
+            if (confirm('Are you sure you want to delete this material?')) {
+                const index = window.materials.findIndex(m => m.id === materialId);
+                if (index !== -1) {
+                    window.materials.splice(index, 1);
+                    filterMaterials();
+                    showNotification('Material deleted successfully!', 'success');
+                }
+            }
+        }
+
+        function checkLowStock() {
+            const lowStockItems = window.materials.filter(m => m.quantity < 50);
+            const alert = document.getElementById('lowStockAlert');
+            
+            if (lowStockItems.length > 0) {
+                alert.classList.remove('hidden');
+            } else {
+                alert.classList.add('hidden');
+            }
+        }
+
+        // Event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            renderMaterialsTable();
+
+            document.getElementById('searchInput').addEventListener('input', filterMaterials);
+            document.getElementById('categoryFilter').addEventListener('change', filterMaterials);
+
+            // Add Material Form
+            document.getElementById('addMaterialForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const newMaterial = {
+                    id: Math.max(...window.materials.map(m => m.id)) + 1,
+                    name: document.getElementById('materialName').value,
+                    category: document.getElementById('materialCategory').value,
+                    quantity: parseInt(document.getElementById('materialQuantity').value),
+                    price: parseFloat(document.getElementById('materialPrice').value)
+                };
+                
+                window.materials.push(newMaterial);
+                filterMaterials();
+                closeModal('addMaterialModal');
+                
+                this.reset();
+                showNotification('Material added successfully!', 'success');
+            });
+
+            // Edit Material Form
+            document.getElementById('editMaterialForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const materialId = parseInt(document.getElementById('editMaterialId').value);
+                const materialIndex = window.materials.findIndex(m => m.id === materialId);
+                
+                if (materialIndex !== -1) {
+                    window.materials[materialIndex] = {
+                        id: materialId,
+                        name: document.getElementById('editMaterialName').value,
+                        category: document.getElementById('editMaterialCategory').value,
+                        quantity: parseInt(document.getElementById('editMaterialQuantity').value),
+                        price: parseFloat(document.getElementById('editMaterialPrice').value)
+                    };
+                    
+                    filterMaterials();
+                    closeModal('editMaterialModal');
+                    showNotification('Material updated successfully!', 'success');
+                }
+            });
+        });
+
+        // Export functionality
+        function exportInventoryToExcel() {
+            const exportData = filteredMaterials.map(material => ({
+                'ID': material.id,
+                'Material Name': material.name,
+                'Category': material.category,
+                'Quantity': material.quantity,
+                'Unit Price (PKR)': material.price,
+                'Total Value (PKR)': material.quantity * material.price,
+                'Status': material.quantity < 50 ? 'Low Stock' : 'In Stock'
+            }));
+            
+            exportToExcel(exportData, 'inventory_report');
+        }
+    </script>
+</body>
+</html>
